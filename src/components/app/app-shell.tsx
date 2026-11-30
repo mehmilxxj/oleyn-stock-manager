@@ -1,4 +1,6 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 import { LogOut, Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useState } from "react";
 import type { ReactNode } from "react";
@@ -25,6 +27,19 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const [collapsed, setCollapsed] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const navigate = useNavigate();
+
+async function handleSignOut() {
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    toast.error("Unable to sign out. Please try again.");
+    return;
+  }
+
+  setMoreOpen(false);
+  await navigate({ to: "/login", replace: true });
+}
 
   const items = navForRole(role);
   const primary = items.filter((item) => item.primary);
@@ -76,17 +91,18 @@ export function AppShell({ children }: { children: ReactNode }) {
           })}
         </nav>
         <div className="space-y-1 border-t border-sidebar-border p-3">
-          <Link
-            to="/login"
-            title={collapsed ? t("nav.signOut") : undefined}
-            className={cn(
-              "flex h-11 items-center gap-3 rounded-lg px-3 text-[15px] font-medium transition-colors hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
-              collapsed && "justify-center px-0",
-            )}
-          >
-            <LogOut className="size-5 shrink-0" aria-hidden="true" />
-            {collapsed ? <span className="sr-only">{t("nav.signOut")}</span> : t("nav.signOut")}
-          </Link>
+         <button
+  type="button"
+  onClick={handleSignOut}
+  title={collapsed ? t("nav.signOut") : undefined}
+  className={cn(
+    "flex h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-[15px] font-medium transition-colors hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
+    collapsed && "justify-center px-0",
+  )}
+>
+  <LogOut className="size-5 shrink-0" aria-hidden="true" />
+  {collapsed ? <span className="sr-only">{t("nav.signOut")}</span> : t("nav.signOut")}
+</button>
         </div>
       </aside>
 
@@ -182,14 +198,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                   </Link>
                 );
               })}
-              <Link
-                to="/login"
-                onClick={() => setMoreOpen(false)}
-                className="flex h-14 items-center gap-3 rounded-xl px-3 text-base font-medium text-destructive hover:bg-muted"
-              >
-                <LogOut className="size-5 shrink-0" aria-hidden="true" />
-                {t("nav.signOut")}
-              </Link>
+              <button
+  type="button"
+  onClick={handleSignOut}
+  className="flex h-14 w-full cursor-pointer items-center gap-3 rounded-xl px-3 text-base font-medium text-destructive hover:bg-muted"
+>
+  <LogOut className="size-5 shrink-0" aria-hidden="true" />
+  {t("nav.signOut")}
+</button>
             </div>
           </SheetContent>
         </Sheet>

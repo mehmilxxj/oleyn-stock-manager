@@ -1,4 +1,5 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
 import { LogOut, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 
@@ -15,7 +16,7 @@ import { business, team } from "@/data/mock";
 import { useI18n } from "@/lib/i18n";
 import { useRole, type Role } from "@/lib/role";
 import { pageHead } from "@/lib/seo";
-import { cn } from "@/lib/utils";
+
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => pageHead("Settings", "Business profile, language and app preferences."),
@@ -26,7 +27,19 @@ const ROLES: Role[] = ["owner", "salesperson"];
 
 function SettingsPage() {
   const { t, pick, lang } = useI18n();
-  const { role, setRole } = useRole();
+  const { role } = useRole();
+  const navigate = useNavigate();
+
+async function handleSignOut() {
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    toast.error("Unable to sign out. Please try again.");
+    return;
+  }
+
+  await navigate({ to: "/login", replace: true });
+}
   const isOwner = role === "owner";
 
   return (
@@ -76,26 +89,13 @@ function SettingsPage() {
         </SectionCard>
 
         <SectionCard title={t("settings.roleTitle")}>
-          <p className="mb-3 text-sm text-muted-foreground">{t("settings.roleHint")}</p>
-          <div role="group" aria-label={t("settings.roleTitle")} className="grid grid-cols-2 gap-2">
-            {ROLES.map((option) => (
-              <button
-                key={option}
-                type="button"
-                aria-pressed={role === option}
-                onClick={() => setRole(option)}
-                className={cn(
-                  "h-12 cursor-pointer rounded-lg border text-base font-semibold transition-colors",
-                  role === option
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-background text-foreground hover:bg-accent",
-                )}
-              >
-                {t(`role.${option}`)}
-              </button>
-            ))}
-          </div>
-        </SectionCard>
+  <p className="mb-3 text-sm text-muted-foreground">
+    {lang === "bn" ? "আপনার নির্ধারিত ভূমিকা" : "Your assigned account role"}
+  </p>
+  <StatusBadge tone={isOwner ? "info" : "neutral"}>
+    {t(`role.${role}`)}
+  </StatusBadge>
+</SectionCard>
 
         <SectionCard title={t("settings.alerts")}>
           <div className="space-y-4">
@@ -154,13 +154,16 @@ function SettingsPage() {
           </SectionCard>
         ) : null}
 
-        <SectionCard title={t("settings.account")}>
-          <Button asChild variant="outline" size="touch" className="w-full text-destructive hover:text-destructive">
-            <Link to="/login">
-              <LogOut /> {t("nav.signOut")}
-            </Link>
-          </Button>
-        </SectionCard>
+       <SectionCard title={t("settings.account")}>
+  <Button
+    onClick={handleSignOut}
+    variant="outline"
+    size="touch"
+    className="w-full text-destructive hover:text-destructive"
+  >
+    <LogOut /> {t("nav.signOut")}
+  </Button>
+</SectionCard>
       </div>
     </>
   );

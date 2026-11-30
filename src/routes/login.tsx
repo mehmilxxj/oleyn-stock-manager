@@ -1,5 +1,7 @@
+import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Boxes, HandCoins, Info, ScanLine } from "lucide-react";
+import { Boxes, HandCoins, ScanLine } from "lucide-react";
 
 import { LanguageToggle } from "@/components/app/language-toggle";
 import { LogoMark } from "@/components/app/logo";
@@ -18,6 +20,36 @@ export const Route = createFileRoute("/login")({
 function LoginPage() {
   const { t } = useI18n();
   const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+const [error, setError] = useState("");
+
+async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
+  event.preventDefault();
+  setError("");
+  setLoading(true);
+
+  const formData = new FormData(event.currentTarget);
+  const email = String(formData.get("email")).trim();
+  const password = String(formData.get("password"));
+
+  try {
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    if (error) {
+      setError("Sign-in failed. Please check your email and password.");
+      return;
+    }
+
+    await navigate({ to: "/dashboard" });
+  } catch {
+    setError("Unable to sign in. Please try again.");
+  } finally {
+    setLoading(false);
+  }
+}
   const points = [
     { icon: Boxes, text: t("login.point1") },
     { icon: HandCoins, text: t("login.point2") },
@@ -64,10 +96,7 @@ function LoginPage() {
 
           <form
             className="mt-8 grid gap-5"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void navigate({ to: "/dashboard" });
-            }}
+            onSubmit={handleLogin}
           >
             <div className="grid gap-2">
               <Label htmlFor="email" className="text-base">
@@ -99,15 +128,23 @@ function LoginPage() {
                 className="h-12 text-base md:text-base"
               />
             </div>
-            <Button type="submit" size="touch" className="mt-1 h-13 w-full text-lg font-semibold">
-              {t("login.submit")}
-            </Button>
+            {error && (
+  <p role="alert" className="text-sm text-destructive">
+    {error}
+  </p>
+)}
+
+<Button
+  type="submit"
+  size="touch"
+  disabled={loading}
+  className="mt-1 h-13 w-full text-lg font-semibold"
+>
+  {loading ? "Signing in..." : t("login.submit")}
+</Button>
           </form>
 
-          <p className="mt-6 flex gap-2.5 rounded-xl bg-accent p-3.5 text-sm text-accent-foreground">
-            <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            {t("login.demoNote")}
-          </p>
+         
         </div>
       </main>
     </div>
