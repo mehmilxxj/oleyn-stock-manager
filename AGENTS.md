@@ -28,3 +28,14 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules (Oleyn Stock)
+
+- Signed-in pages live under `src/routes/_authenticated/`; the layout `_authenticated.tsx` renders the shell (sidebar + bottom nav). Why: one place to add the session guard later.
+- Navigation entries and their allowed roles are defined only in `src/lib/nav.ts` (`navForRole`). Why: sidebar, bottom bar and role rules stay in sync.
+- All interface text goes through `t()` from `src/lib/i18n.tsx`, with keys in `src/lib/translations.ts` in both `en` and `bn`; data names carry an English and a Bangla field read with `pick()`. Why: the app must be fully bilingual.
+- Format money, numbers and dates only via the `useI18n()` helpers (`money`, `num`, `date`), backed by `src/lib/format.ts`. Why: consistent ৳ and Bangla digits.
+- Placeholder data lives in `src/data/mock.ts`; pages import from it and nowhere else. Why: a single seam to swap for real queries.
+- List pages keep search text and filter chip in the URL (`?q=&filter=`) via `src/lib/list-search.ts`.
+- Reusable app UI is in `src/components/app/` (PageHeader, StatCard, StatusBadge, DataTable, FilterChips, SearchInput, QuickFormDialog, BarChart). Charts are plain CSS; do not add a chart library. Why: low-cost Android performance.
+- Backend is an external Supabase project the user connects; do not enable Lovable Cloud or add `@/integrations/supabase`.
