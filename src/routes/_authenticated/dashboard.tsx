@@ -5,7 +5,7 @@ import {
   FilePlus2,
   HandCoins,
   PackagePlus,
-  Sparkles,
+  ScanLine,
   TrendingUp,
   Truck,
   Wallet,
@@ -120,7 +120,7 @@ function DashboardPage() {
       <div className="mt-5 grid gap-4 lg:grid-cols-3">
         <SectionCard
           title={t("dash.salesWeek")}
-          className="lg:col-span-2"
+          className={isOwner ? "lg:col-span-2" : "lg:col-span-3"}
           action={
             <span className="text-sm text-muted-foreground">
               {t("dash.weekTotal")}:{" "}
@@ -135,19 +135,25 @@ function DashboardPage() {
           />
         </SectionCard>
 
-        <SectionCard
-          title={t("dash.aiTitle")}
-          action={<Sparkles className="size-5 text-primary" aria-hidden="true" />}
-        >
-          <ul className="space-y-3">
-            {(["ai.1", "ai.2", "ai.3"] as const).map((key) => (
-              <li key={key} className="rounded-lg bg-accent p-3 text-sm leading-relaxed text-accent-foreground">
-                {t(key)}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3 text-xs text-muted-foreground">{t("dash.aiNote")}</p>
-        </SectionCard>
+        {/* Purchases are owner-only, so the memo scanner is too. */}
+        {isOwner ? (
+          <SectionCard title={t("dash.aiTitle")}>
+            <div className="flex h-full flex-col">
+              <span className="grid size-14 place-items-center rounded-2xl bg-primary/10 text-primary">
+                <ScanLine className="size-7" aria-hidden="true" />
+              </span>
+              <p className="mt-4 text-base leading-relaxed text-foreground">{t("dash.aiDescription")}</p>
+              <Link
+                to="/purchases"
+                className="mt-5 inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-base font-semibold text-primary-foreground shadow-card transition-colors hover:bg-primary/90"
+              >
+                <ScanLine className="size-5" aria-hidden="true" />
+                {t("dash.aiButton")}
+              </Link>
+              <p className="mt-3 text-xs text-muted-foreground">{t("dash.aiNote")}</p>
+            </div>
+          </SectionCard>
+        ) : null}
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
@@ -236,13 +242,7 @@ function DashboardPage() {
                     {pick(customer.area, customer.areaBn)}
                   </p>
                 </div>
-                <p
-                  className={
-                    customer.due > customer.creditLimit
-                      ? "shrink-0 text-sm font-bold text-destructive tabular-nums"
-                      : "shrink-0 text-sm font-bold text-foreground tabular-nums"
-                  }
-                >
+                <p className="shrink-0 text-sm font-bold text-foreground tabular-nums">
                   {money(customer.due)}
                 </p>
               </li>

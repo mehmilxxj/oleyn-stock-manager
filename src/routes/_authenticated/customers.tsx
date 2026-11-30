@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AlertTriangle, HandCoins, Phone, Plus, Users, Wallet } from "lucide-react";
+import { CircleCheck, HandCoins, Phone, Plus, Users, Wallet } from "lucide-react";
 
-import { ProgressRow } from "@/components/app/bar-chart";
 import { CardLine, DataTable, type Column } from "@/components/app/data-table";
 import { FilterChips } from "@/components/app/filter-chips";
 import { PageHeader } from "@/components/app/page-header";
@@ -21,8 +20,7 @@ export const Route = createFileRoute("/_authenticated/customers")({
   component: CustomersPage,
 });
 
-const TONE = { clear: "success", due: "warning", over: "danger" } as const;
-const BAR = { clear: "bg-success", due: "bg-primary", over: "bg-destructive" } as const;
+const TONE = { clear: "success", due: "warning" } as const;
 
 function CustomersPage() {
   const { t, money, num, pick, date } = useI18n();
@@ -41,7 +39,6 @@ function CustomersPage() {
     .sort((a, b) => b.due - a.due);
 
   const totalDues = customers.reduce((sum, c) => sum + c.due, 0);
-  const percent = (c: Customer) => Math.round((c.due / c.creditLimit) * 100);
 
   const badge = (c: Customer) => {
     const s = customerStatus(c);
@@ -100,16 +97,8 @@ function CustomersPage() {
     {
       id: "due",
       header: t("customers.currentDue"),
-      cell: (c) => (
-        <div className="min-w-40">
-          <ProgressRow
-            label={`${num(percent(c))}% ${t("customers.ofLimit")}`}
-            value={money(c.due)}
-            percent={percent(c)}
-            barClassName={BAR[customerStatus(c)]}
-          />
-        </div>
-      ),
+      align: "right",
+      cell: (c) => <span className="font-semibold text-foreground">{money(c.due)}</span>,
     },
     { id: "limit", header: t("customers.creditLimit"), align: "right", cell: (c) => money(c.creditLimit) },
     { id: "status", header: t("common.status"), cell: badge },
@@ -151,7 +140,7 @@ function CustomersPage() {
           icon={Users}
           tone="info"
         />
-        <StatCard label={t("customers.overLimit")} value={num(count("over"))} icon={AlertTriangle} tone="danger" />
+        <StatCard label={t("customers.noDues")} value={num(count("clear"))} icon={CircleCheck} tone="success" />
       </div>
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -167,7 +156,6 @@ function CustomersPage() {
           options={[
             { value: "all", label: t("common.all"), count: customers.length },
             { value: "due", label: t("cust.due"), count: count("due") },
-            { value: "over", label: t("cust.over"), count: count("over") },
             { value: "clear", label: t("cust.clear"), count: count("clear") },
           ]}
         />
@@ -188,12 +176,9 @@ function CustomersPage() {
               </div>
               {badge(c)}
             </div>
-            <ProgressRow
-              label={`${num(percent(c))}% ${t("customers.ofLimit")}`}
-              value={money(c.due)}
-              percent={percent(c)}
-              barClassName={BAR[customerStatus(c)]}
-            />
+            <CardLine label={t("customers.currentDue")}>
+              <span className="text-base font-bold">{money(c.due)}</span>
+            </CardLine>
             <CardLine label={t("customers.creditLimit")}>{money(c.creditLimit)}</CardLine>
             <CardLine label={t("customers.lastPayment")}>{date(c.lastPayment)}</CardLine>
             <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-2 pt-1">

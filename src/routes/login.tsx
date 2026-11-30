@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { BellRing, Boxes, HandCoins, Info } from "lucide-react";
+import { Boxes, HandCoins, Info, ScanLine } from "lucide-react";
 
 import { LanguageToggle } from "@/components/app/language-toggle";
 import { LogoMark } from "@/components/app/logo";
@@ -21,7 +21,7 @@ function LoginPage() {
   const points = [
     { icon: Boxes, text: t("login.point1") },
     { icon: HandCoins, text: t("login.point2") },
-    { icon: BellRing, text: t("login.point3") },
+    { icon: ScanLine, text: t("login.point3") },
   ];
 
   return (
@@ -70,13 +70,15 @@ function LoginPage() {
             }}
           >
             <div className="grid gap-2">
-              <Label htmlFor="identifier" className="text-base">
+              <Label htmlFor="email" className="text-base">
                 {t("login.identifier")}
               </Label>
               <Input
-                id="identifier"
-                name="identifier"
-                autoComplete="username"
+                id="email"
+                name="email"
+                type="email"
+                inputMode="email"
+                autoComplete="email"
                 placeholder={t("login.identifierPlaceholder")}
                 className="h-12 text-base md:text-base"
               />

@@ -45,9 +45,9 @@ export const customers: Customer[] = [
   { id: "c8", shop: "Bhai Bhai Traders", shopBn: "ভাই ভাই ট্রেডার্স", owner: "Rafiqul Islam", ownerBn: "রফিকুল ইসলাম", area: "Narayanganj", areaBn: "নারায়ণগঞ্জ", phone: "01730-554410", due: 91200, creditLimit: 90000, lastPayment: "2026-10-12" },
 ];
 
-export type CustomerStatus = "clear" | "due" | "over";
-export const customerStatus = (c: Pick<Customer, "due" | "creditLimit">): CustomerStatus =>
-  c.due <= 0 ? "clear" : c.due > c.creditLimit ? "over" : "due";
+export type CustomerStatus = "clear" | "due";
+export const customerStatus = (c: Pick<Customer, "due">): CustomerStatus =>
+  c.due <= 0 ? "clear" : "due";
 
 export type PaymentStatus = "paid" | "partial" | "due";
 export const paymentStatus = (total: number, paid: number): PaymentStatus =>
