@@ -1,82 +1,81 @@
-# Oleyn Stock Manager
+# Oleyn Stock v1
 
-Build a mobile-first web application called Oleyn Stock v1.
+AI-assisted inventory and customer credit management for small and mid-sized wholesalers and distributors in Bangladesh.
 
-Oleyn Stock is an AI-assisted digital inventory and customer credit management platform designed for small and mid-sized wholesalers and distributors in Bangladesh.
+Developed as part of the Oleyn AI Product Manager Take-Home Assignment.
 
-Technology stack:
+## Live Application
 
-React
+[Launch Oleyn Stock v1](https://mehmilxxj-oleyn-stock-manager.oleyn-stock.workers.dev)
 
-TypeScript
+Demo login credentials are provided in Section 2.1 of the assignment document.
 
-Tailwind CSS
+## Implemented Features
 
-Supabase for database, authentication and backend services
+- Owner and Salesperson authentication and role-based access.
+- Product management and purchase recording.
+- Sales invoicing with overselling prevention.
+- Customer dues and partial payment tracking.
+- Auditable stock movement ledger and stock adjustments.
+- AI-assisted Bangla and English purchase memo extraction.
+- Editable AI results with mandatory human confirmation and manual fallback.
+- Authenticated external inventory JSON API.
+- Product event tracking and live analytics dashboard.
+- Responsive interface with seeded demonstration data.
 
-Design requirements:
+## Technology Stack
 
-Clean, modern and professional SaaS interface.
+| Component | Technology |
+|---|---|
+| Frontend | React, TypeScript, Tailwind CSS, TanStack Router |
+| Backend | Supabase REST API, RPCs and Edge Functions |
+| Database | PostgreSQL |
+| Authentication | Supabase Auth |
+| AI | Gemini 3.1 Flash-Lite |
+| Hosting | Cloudflare Workers |
+| Version control | GitHub |
 
-White background with deep blue primary colours and green success indicators.
+## Architecture
 
-Responsive desktop and mobile layouts.
+Inventory balances are calculated from a stock movement ledger rather than directly maintained stock quantities. Customer dues are calculated from invoices and recorded payments.
 
-Optimised for low-cost Android devices.
+Core transactions use database functions with server-side validation, transaction integrity and idempotency controls.
 
-Simple navigation, readable text and large touch-friendly buttons.
+AI-generated purchase information requires human confirmation before affecting inventory.
 
-Currency displayed in BDT (৳).
+## Testing and Evaluation
 
-Support Bangla and English text.
+- 17 functional test cases executed.
+- 15 passed and 2 failed.
+- Functional test pass rate: 88.2%.
+- AI evaluation conducted using 20 synthetic test images.
+- Overall AI field accuracy: 73.77%, including failed extraction requests.
+- Both non-memo test images correctly rejected.
 
-Create the following application pages:
+Detailed testing results and supporting evidence are included in the assignment submission.
 
-Login
+## Known Limitations
 
-Dashboard
-
-Products
-
-Purchases
-
-Sales Invoices
-
-Customers and Dues
-
-Stock History
-
-Analytics
-
-Settings
-
-Create a desktop sidebar and mobile-friendly navigation.
-
-The application will eventually support two roles: Owner and Salesperson.
-
-For this first step, build only the application interface, navigation and reusable UI components using temporary placeholder data.
-
-Do not implement the database schema, authentication logic, AI integration or transaction logic yet. Do not enable Lovable Cloud. We will connect an existing external Supabase project and implement the backend incrementally.
-
-Do not add HR, payroll, full accounting or multi-warehouse functionality.
-
-This project was built with [Lovable](https://lovable.dev).
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/fd75ca4b-fee2-46fc-969c-d623d80507e9).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+- Intermittent AI service failures and timeouts.
+- Technical error messages for certain invalid transactions.
+- Business profile editing does not persist.
+- Full Bangla localization and offline transaction processing are not implemented.
+- Further security, concurrency, performance and production-readiness testing is required.
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Local frontend development requires Node.js and npm.
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
+Clone the repository, install dependencies using `npm install`, and start the development server using `npm run dev`.
+
+Backend operation requires the appropriate Supabase configuration, database functions, access policies and deployed Edge Functions. Gemini credentials must be configured securely on the backend.
+
+## Development Approach
+
+The functional MVP was built and deployed in approximately six hours of focused development using AI-assisted tools, including Lovable and ChatGPT.
+
+Product scope, prioritization, technical trade-offs, functional acceptance and release decisions were directed and reviewed by the candidate.
+
+## Project Status
+
+Functional demonstration MVP for assignment evaluation. Not intended for production use with real customer or financial data.
